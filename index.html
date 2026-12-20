@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Walk the Plank renders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0e;--card:#15171a;--line:#2a2d32;--ink:#f4f2ee;--mute:#9b9fa6;--red:#ff2a4b;--green:#39b98a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Inter Tight",system-ui,sans-serif;padding-bottom:110px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 18px}
+header{padding:40px 0 10px}
+h1{font-weight:300;font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em}
+header p{color:var(--mute);margin-top:10px}
+h2{font-weight:400;font-size:20px;margin:34px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card.yes{border-color:var(--green)}.card.change{border-color:var(--red)}
+.pic{display:block;width:100%;border:0;padding:0;background:#000;cursor:zoom-in}
+.pic img{display:block;width:100%;height:auto}
+.body{padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h3{font-weight:500;font-size:17px}
+button{font:inherit;color:inherit}
+.star{background:none;border:0;width:44px;height:44px;font-size:26px;line-height:1;color:var(--mute);cursor:pointer}
+.star[aria-pressed=true]{color:#ffc64a}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.b{min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.b.y[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#04130d}
+.b.c[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+textarea{display:none;width:100%;margin-top:10px;min-height:74px;border-radius:12px;border:1px solid var(--line);background:#0e1012;color:var(--ink);font:inherit;padding:11px;resize:vertical}
+.card.change textarea{display:block}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,12,14,.94);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px}
+#count{color:var(--mute);font-size:15px}
+#copy{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#0b0c0e;font-weight:500;cursor:pointer;white-space:nowrap}
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.92)}
+dialog img{display:block;max-width:96vw;max-height:92vh}
+#x{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px;cursor:pointer}
+#out{display:none;width:100%;min-height:130px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Walk the Plank renders</h1><p>Approve or ask for a change. Star your favorites. Tap a picture to see it full size.</p></header>
+<main id="m"></main>
+<textarea id="out" readonly aria-label="Your answers"></textarea>
+</div>
+<div class="bar"><div class="wrap"><span id="count" role="status"></span><button id="copy">Copy my answers</button></div></div>
+<dialog id="d"><button id="x" aria-label="Close">&times;</button><img id="big" alt=""></dialog>
+<script>
+const items=[{"id": "girls-duel", "title": "The girls fight", "group": "Fights", "w": 1536, "h": 1024}, {"id": "girls-plank", "title": "The girls on the plank", "group": "Fights", "w": 1536, "h": 1024}, {"id": "swords", "title": "The sword fight", "group": "Fights", "w": 1536, "h": 1024}, {"id": "brawl", "title": "Full deck brawl", "group": "Fights", "w": 1536, "h": 1024}, {"id": "rope-swing", "title": "Rope swing attack", "group": "Fights", "w": 1536, "h": 1024}, {"id": "men-stairs", "title": "Fight on the stairs", "group": "Fights", "w": 1536, "h": 1024}, {"id": "rigging", "title": "Fight in the rigging", "group": "Fights", "w": 1536, "h": 1024}, {"id": "blades", "title": "Blades and sparks", "group": "Fights", "w": 1536, "h": 1024}, {"id": "helm", "title": "At the wheel", "group": "Fights", "w": 1536, "h": 1024}, {"id": "lead-closeup", "title": "The blonde", "group": "Close-ups and details", "w": 1536, "h": 1024}, {"id": "brunette-closeup", "title": "The brunette", "group": "Close-ups and details", "w": 1536, "h": 1024}, {"id": "end-of-the-plank", "title": "Boots at the end of the plank", "group": "Close-ups and details", "w": 1536, "h": 1024}, {"id": "gearing-up", "title": "Gearing up", "group": "Close-ups and details", "w": 1536, "h": 1024}, {"id": "the-boys", "title": "The boys", "group": "Close-ups and details", "w": 1536, "h": 1024}, {"id": "jump", "title": "The blonde jumps", "group": "The jump", "w": 1536, "h": 1024}, {"id": "freefall", "title": "Freefall", "group": "The jump", "w": 1536, "h": 1024}, {"id": "plank", "title": "Walking the plank", "group": "The jump", "w": 1536, "h": 1024}, {"id": "main", "title": "Main ship", "group": "The ship", "w": 1536, "h": 1024}, {"id": "phone", "title": "Phone cover", "group": "The ship", "w": 989, "h": 1589}];
+const KEY='wtp-renders-r5';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}count()};
+const $=s=>document.querySelector(s);const m=$('#m');
+[...new Set(items.map(i=>i.group))].forEach(g=>{
+  const h=document.createElement('h2');h.textContent=g;m.append(h);
+  const grid=document.createElement('div');grid.className='grid';m.append(grid);
+  items.filter(i=>i.group===g).forEach(i=>{
+    const n=items.indexOf(i)+1,s=st[i.id]=st[i.id]||{};
+    const c=document.createElement('article');c.className='card';
+    c.innerHTML=`<button class="pic" aria-label="Open ${i.title} full size"><img loading="lazy" width="${i.w}" height="${i.h}" src="img/${i.id}.jpg" alt="${i.title}"></button>
+    <div class="body"><div class="top"><h3>${n}. ${i.title}</h3><button class="star" aria-label="Favorite ${i.title}">&#9733;</button></div>
+    <div class="row"><button class="b y">Approve</button><button class="b c">Change</button></div>
+    <textarea placeholder="What should change?" aria-label="Change for ${i.title}"></textarea></div>`;
+    const y=c.querySelector('.y'),ch=c.querySelector('.c'),sr=c.querySelector('.star'),t=c.querySelector('textarea');
+    const draw=()=>{c.classList.toggle('yes',s.v==='yes');c.classList.toggle('change',s.v==='change');y.setAttribute('aria-pressed',s.v==='yes');ch.setAttribute('aria-pressed',s.v==='change');sr.setAttribute('aria-pressed',!!s.fav)};
+    t.value=s.note||'';
+    y.onclick=()=>{s.v=s.v==='yes'?'':'yes';draw();save()};
+    ch.onclick=()=>{s.v=s.v==='change'?'':'change';draw();save();if(s.v)t.focus()};
+    sr.onclick=()=>{s.fav=!s.fav;draw();save()};
+    t.oninput=()=>{s.note=t.value;save()};
+    c.querySelector('.pic').onclick=()=>{$('#big').src=`img/${i.id}.jpg`;$('#big').alt=i.title;$('#d').showModal()};
+    draw();grid.append(c)})});
+$('#x').onclick=()=>$('#d').close();$('#d').onclick=e=>{if(e.target===$('#d')||e.target===$('#big'))$('#d').close()};
+function count(){const a=items.filter(i=>st[i.id].v).length,f=items.filter(i=>st[i.id].fav).length;$('#count').textContent=`${a} of ${items.length} answered, ${f} starred`}
+function text(){const L=(t,a)=>a.length?t+'\n'+a.join('\n')+'\n':'';const nm=i=>`${items.indexOf(i)+1}. ${i.title}`;
+ return 'Walk the Plank renders\n\n'+[L('FAVORITES',items.filter(i=>st[i.id].fav).map(nm)),L('APPROVED',items.filter(i=>st[i.id].v==='yes').map(nm)),L('CHANGE',items.filter(i=>st[i.id].v==='change').map(i=>nm(i)+': '+(st[i.id].note||'no note'))),L('NOT ANSWERED',items.filter(i=>!st[i.id].v).map(nm))].filter(Boolean).join('\n')}
+$('#copy').onclick=async()=>{const b=$('#copy'),o=$('#out');try{await navigator.clipboard.writeText(text());b.textContent='Copied'}catch(e){o.value=text();o.style.display='block';o.focus();o.select();b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy my answers',2500)};
+count();
+</script>
+</body>
+</html>
